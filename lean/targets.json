@@ -24,6 +24,30 @@
           "value": "本题检验同一组显式初态能否在两种输出约束不同的判别方案下均达到全局最优。无歧义部分要求与任意纯初态及其任意可行的零误判测量比较。"
         }
       },
+      "review": {
+        "boundary_cases": "The threshold endpoints are included and zero and pi are excluded. All ties are retained. Zero effects and an always-inconclusive unambiguous measurement are allowed by the stated effect conditions.",
+        "correspondence": {
+          "conclusion": "For the common probe there are two admissible measurements, one for each scheme, whose success bounds that of every normalized competitor using an admissible measurement of the same scheme.",
+          "correspondence": "The error and failure losses are both one minus the appropriate equal-prior success. The residual effect accounts for inconclusive outcomes, and vanishing off-diagonal probabilities enforce zero incorrect conclusive outcomes.",
+          "definitions": "Boolean tensor eigenbasis coordinates encode pure states and local firing. Finite weight strata and the agreement and disagreement counts define the ratio. Matrix quadratic forms define both measurement objectives.",
+          "hypotheses": "The target retains at least three identical qubit sensors, exactly one uniform firing label, the two closed threshold endpoints, each minimizing weight and every normalized probe with the required squared amplitudes.",
+          "reviewer": "site-review-7iHCysaqIAIutGkbTj9lmkNrF27fkHswqXAQJ7r8jIc",
+          "scope": "The source asks for the Dicke optimum in the uniform, single-firing, noiseless model on the angle range of Conjecture One. The perfect-discrimination interval and the strict-averaging question have separate source statements.",
+          "source_statement": "Page twenty, Section Eight, subsection One, item Two applies the probe of Conjecture One to unambiguous discrimination, and the last paragraph on page twenty-three asks again for a common optimum."
+        },
+        "dependencies": "The paper supplies the local firing model, the threshold, the minimizing layer rule and the two scheme definitions. The target imports Mathlib and defines all problem-specific objectives locally.",
+        "domains": "Sensor labels and basis words are finite. The angle is real, the vectors are arbitrary complex coordinate functions with unit norm, and measurement effects are complex square matrices on the full state space.",
+        "evidence": {
+          "audit_sha256": "4c6092458a8863fde95c289b083fca128dff08b0a9d60d54f1a931e0dcd49867",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c44c8618bd7501bd0b12bb7998897a54a65b20ee3513427004ee8ec2f4c324fe"
+        },
+        "nonvacuity": "Each allowed layer has positive binomial size. Finitely many layer scores admit a minimizer, uniform squared amplitudes give a normalized probe on such a layer, and each scheme has admissible measurements.",
+        "preparer": "site-publication-81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
+        "reviewer": "site-review-7iHCysaqIAIutGkbTj9lmkNrF27fkHswqXAQJ7r8jIc",
+        "source_sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e",
+        "target_digest": "9cbf5003107fbd9b523c56446bd5dda1e651ca0e3a8e75a50aba6820721be615"
+      },
       "source": {
         "authors": [
           "Caitao Zhan",
@@ -36,7 +60,7 @@
         "revision": "81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
         "sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "9cbf5003107fbd9b523c56446bd5dda1e651ca0e3a8e75a50aba6820721be615"
     }
   }
