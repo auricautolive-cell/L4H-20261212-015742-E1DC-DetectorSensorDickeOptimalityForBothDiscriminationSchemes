@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-015742-E1DC-DetectorSensorDickeOptimalityForBothDiscriminationSchemes",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $l$ be any minimizer of $a_k(\\theta)$ over $0\\le k\\le n$. For every such $l$, take any normalized Dicke probe $\\phi$ whose squared amplitudes satisfy\n$$\n|\\phi_x|^2 =\n\\begin{cases}\n\\binom{n}{l}^{-1},&x\\in S_l,\\\\\n0,&x\\notin S_l.\n\\end{cases}\n$$\nThe nonzero amplitudes may have arbitrary phases. Does the same $\\phi$ attain the global optimum for both minimum-error discrimination and unambiguous discrimination?\n\nFor minimum-error discrimination, optimize over global positive operator-valued measures with effects $M_i$ indexed by the sensors. They satisfy $M_i\\succeq 0$ and $\\sum_i M_i=I$. For a probe $\\psi$, write $\\psi_i$ for its final state when sensor $i$ fires. The error probability is\n$$\n1-\\frac1n\\sum_i\\langle\\psi_i,M_i\\psi_i\\rangle.\n$$\nFor unambiguous discrimination, optimize over effects $E_i\\succeq 0$ and an inconclusive effect $E_{?}\\succeq 0$ satisfying $\\sum_i E_i+E_{?}=I$. Require $\\langle\\psi_i,E_j\\psi_i\\rangle=0$ for every $i\\ne j$. The failure probability is\n$$\n\\frac1n\\sum_i\\langle\\psi_i,E_{?}\\psi_i\\rangle\n=1-\\frac1n\\sum_i\\langle\\psi_i,E_i\\psi_i\\rangle.\n$$\nIn each scheme the claimed optimum is attained by a measurement for $\\phi$ and is compared with every normalized pure probe and every admissible global measurement for that probe.",
+          "title": "A common optimal Dicke probe for minimum-error and unambiguous detector-sensor discrimination",
+          "value": "This asks whether the same explicit family of initial probes is globally optimal for two measurement schemes with different outcome constraints. Its unambiguous part requires comparison with every pure probe and every admissible zero-error measurement."
+        },
+        "zh": {
+          "statement": "任取使 $a_k(\\theta)$ 在 $0\\le k\\le n$ 上达到最小值的层指标 $l$。对每个这样的 $l$，取任意归一化 Dicke 初态 $\\phi$，其振幅模平方满足\n$$\n|\\phi_x|^2 =\n\\begin{cases}\n\\binom{n}{l}^{-1},&x\\in S_l,\\\\\n0,&x\\notin S_l.\n\\end{cases}\n$$\n非零振幅的相位可任意选取。同一个 $\\phi$ 能否同时达到最小误判判别和无歧义判别的全局最优值？\n\n最小误判判别在以传感器为输出标签的全局正算子值测量中优化。测量效应 $M_i$ 满足 $M_i\\succeq 0$ 和 $\\sum_i M_i=I$。对初态 $\\psi$，记传感器 $i$ 触发后的终态为 $\\psi_i$。误判概率为\n$$\n1-\\frac1n\\sum_i\\langle\\psi_i,M_i\\psi_i\\rangle.\n$$\n无歧义判别在满足 $\\sum_i E_i+E_{?}=I$ 的效应 $E_i\\succeq 0$ 和不确定结果效应 $E_{?}\\succeq 0$ 中优化。对任意 $i\\ne j$，要求 $\\langle\\psi_i,E_j\\psi_i\\rangle=0$。失败概率为\n$$\n\\frac1n\\sum_i\\langle\\psi_i,E_{?}\\psi_i\\rangle\n=1-\\frac1n\\sum_i\\langle\\psi_i,E_i\\psi_i\\rangle.\n$$\n在每种判别下，所称的最优值均须由用于 $\\phi$ 的测量达到，并须与任意归一化纯初态及其任意可行的全局测量比较。",
+          "title": "探测传感器的 Dicke 初态能否同时最优于最小误判判别和无歧义判别",
+          "value": "本题检验同一组显式初态能否在两种输出约束不同的判别方案下均达到全局最优。无歧义部分要求与任意纯初态及其任意可行的零误判测量比较。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Caitao Zhan",
+          "Himanshu Gupta",
+          "Mark Hillery"
+        ],
+        "locator": "Section Eight, subsection One, item Two, page twenty, and Section Nine, final paragraph, page twenty-three.",
+        "path": "README.md",
+        "prior_credit": "Zhan, Gupta and Hillery proposed the Dicke probes and conjectured their optimality for unambiguous discrimination as well as for minimum-error discrimination. Their orthogonality theorem and construction settle the regime of perfect discrimination. Their lemma on equal nonnegative pairwise overlaps gives the unambiguous failure probability for those ensembles. The later Trureturing proof settles the minimum-error assertion of Conjecture One.",
+        "revision": "81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
+        "sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e"
+      },
+      "state": "preparing",
+      "target_digest": "9cbf5003107fbd9b523c56446bd5dda1e651ca0e3a8e75a50aba6820721be615"
+    }
+  }
 }
