@@ -35,5 +35,35 @@ theorem DickeBridge.minimum_error : DickeBridge.MinimumErrorPrior := by
     n hn θ hθ l hl (fun k hk => hbest k hk) φ hφ ψ hψ P
   exact ⟨N.effect, ⟨N.positive, N.complete⟩, hN⟩
 
+open Matrix DickeFiringGram DickeOrdinary DickeUnambiguous DickeBridge
+open scoped ComplexOrder
+
+theorem DickeBridge.from_prior (prior : MinimumErrorPrior) : wishpool_target_prop := by
+  dsimp only [wishpool_target_prop]
+  intro n hn θ hθ l hl hm φ hφn hφ
+  let a : Fin n := ⟨0, Nat.zero_lt_of_lt hn⟩
+  let b : Fin n := ⟨1, Nat.lt_of_add_left_lt hn⟩
+  have hab : a ≠ b := by
+    intro h
+    have : (0 : ℕ) = 1 := congrArg Fin.val h
+    omega
+  have hmin : ∀ k, k ≤ n → layerRatio θ a b l ≤ layerRatio θ a b k := hm
+  let : Nonempty (Fin n) := ⟨a⟩
+  obtain ⟨K, hK, hKmax⟩ := max_complete (success θ φ) (continuous_success θ φ)
+  obtain ⟨U, hU, hUmax⟩ := optimal_unambiguous hn hl hθ hab hmin φ hφn hφ
+  refine ⟨K, U, ?_, ?_, ?_⟩
+  · exact ⟨fun i => (frozen_positive_iff _).mpr (hK.1 i), hK.2⟩
+  · exact ⟨fun i => (frozen_positive_iff _).mpr (hU.1 i),
+      (frozen_positive_iff _).mpr hU.2.1, hU.2.2⟩
+  · intro ψ hψ M
+    constructor
+    · rintro ⟨hM, hsum⟩
+      obtain ⟨N, hN, hb⟩ := prior n hn θ hθ l hl hmin φ hφ ψ hψ M
+        ⟨fun i => (frozen_positive_iff _).mp (hM i), hsum⟩
+      exact hb.trans (hKmax N hN)
+    · rintro ⟨hM, hR, hz⟩
+      exact hUmax ψ hψ M ⟨fun i => (frozen_positive_iff _).mp (hM i),
+        (frozen_positive_iff _).mp hR, hz⟩
+
 theorem wishpool_solution : wishpool_target_prop :=
   DickeBridge.from_prior DickeBridge.minimum_error
