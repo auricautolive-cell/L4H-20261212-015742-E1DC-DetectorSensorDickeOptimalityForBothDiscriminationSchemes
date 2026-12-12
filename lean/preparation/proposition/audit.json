@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The smallest sensor count is three. Both signs of the eigenphase appear in the firing map, and each label is counted once in the uniform success mean.",
+      "clause": "sensor-model",
+      "conclusion": "Each final state is the probe with the local unitary applied at the firing index. The unit-modulus coordinate factors preserve normalization.",
+      "definitions": "Boolean words give the tensor eigenbasis. The firing map multiplies the coefficient at each word by the positive or negative eigenphase according to its bit at the firing sensor.",
+      "dependencies": "The model uses finite complex vectors and the complex exponential from Mathlib. The uniform prior enters through the reciprocal of the sensor count in success.",
+      "hypotheses": "The paper uses one firing sensor, uniform prior probability and one shared single-qubit unitary. The tensor basis fixes its two eigenvectors as coordinate axes.",
+      "nonvacuity": "The coordinate space has basis words, so a vector supported on one word with coefficient one supplies a normalized probe.",
+      "quantifiers": "The sensor number ranges over natural numbers starting at three. The firing label ranges over every sensor, and the probe can be any normalized complex state.",
+      "scope_and_credit": "The detector model and uniform single-firing setup come from Section Two of the source paper by Caitao Zhan, Himanshu Gupta and Mark Hillery.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and pi are excluded. The threshold and pi minus the threshold are included, exactly as in the outer intervals of Conjecture One after the unit conversion.",
+      "clause": "angle-domain",
+      "conclusion": "The gated proposition applies at every admitted angle, including the two threshold endpoints where the adjacent perfect-discrimination regime begins.",
+      "definitions": "Natural division of the sensor number plus one by two gives the ceiling of half the sensor number. The threshold is half the inverse cosine of the negative ratio in the manuscript.",
+      "dependencies": "The arccosine and pi come from the real-number definitions in Mathlib. The arccosine argument uses real subtraction and division after the natural ceiling is formed.",
+      "hypotheses": "The angle is in radians and must lie in one of the two outer intervals. The threshold is the same for both discrimination schemes.",
+      "nonvacuity": "The ceiling is at least two. The inverse-cosine argument lies strictly between negative one and zero, and each admissible interval has positive length.",
+      "quantifiers": "For each permitted sensor number the target ranges over real angles satisfying one of the two inequalities in the displayed domain.",
+      "scope_and_credit": "The threshold is from Theorem Two in Section Four. Section Five, Conjecture One, supplies the exact outer intervals for the extension in Section Eight.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both the all-zero and the all-one layers have size one and a zero disagreement count. Their ratios remain defined and are included in the comparison.",
+      "clause": "weight-layers",
+      "conclusion": "The layer score has the equal-bit count plus the different-bit count times the cosine of twice the angle as numerator. The denominator is the layer size.",
+      "definitions": "The Lean weight counts true bits, same counts agreement and different counts disagreement at positions zero and one. The ratio divides the weighted sum by the total count.",
+      "dependencies": "The layer and counts use finite filtering and cardinality. Relabeling sensor positions preserves weight and the counts of agreement and disagreement.",
+      "hypotheses": "At least three sensors ensure both chosen positions exist and are distinct. The ratio is used on the admissible natural weights.",
+      "nonvacuity": "Each admissible weight occurs by choosing that many plus positions. Agreement and disagreement partition the layer, so the ratio has positive denominator.",
+      "quantifiers": "For every natural weight from zero through the sensor number, the layer and both counts range over all Boolean words of that weight.",
+      "scope_and_credit": "Section Four and its first observation give the layer counts. Conjecture One in Section Five gives the ratio that selects the Dicke probe.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The comparison is non-strict, so tied minimizers are retained. The binomial coefficient is positive on every admissible layer, including the extreme weights.",
+      "clause": "dicke-probes",
+      "conclusion": "For every probe satisfying these conditions the target asks for both optimum measurements. The amplitude phases are unrestricted by the pointwise hypotheses.",
+      "definitions": "Complex.normSq expresses squared amplitude. The in-layer value is the reciprocal of the binomial layer size, while every out-of-layer value is zero.",
+      "dependencies": "The number of weight-layer words is the binomial coefficient. This identifies the normalization in the target with the reciprocal layer size in the paper.",
+      "hypotheses": "The minimizing layer is bounded by the sensor count, and its ratio is at most that of every admissible layer. The probe satisfies the normalization and pointwise constraints.",
+      "nonvacuity": "There is a minimizer on the finite nonempty weight set. A probe with reciprocal square-root amplitudes on the chosen layer and zeros elsewhere is normalized.",
+      "quantifiers": "Every minimizing natural layer and every normalized pure probe with the prescribed pointwise squared magnitudes are quantified, including tied layers.",
+      "scope_and_credit": "The coefficient-square formula is from Conjecture One in Section Five. Section Eight, subsection One, item Two, applies that probe prescription to unambiguous discrimination.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Semidefiniteness permits zero effects. Completeness fixes total outcome probability at one, including when some outcomes have zero probability.",
+      "clause": "minimum-error-measurement",
+      "conclusion": "The manuscript minimizes one minus the mean correct-label probability. The target compares the same mean directly with the inequality oriented toward maximum success.",
+      "definitions": "The real part of the complex matrix expectation is the effect probability for Hermitian effects. The positive predicate expresses Hermitian positive semidefiniteness, and ordinary imposes completeness.",
+      "dependencies": "The objective uses the finite average in success. Normalization of each fired state and the completeness equality give the probability complement.",
+      "hypotheses": "The input is a normalized pure probe, the fired states have equal priors, and the ordinary measurement has positive effects with sum the identity.",
+      "nonvacuity": "An identity effect for a single label and zero effects for the others supplies an admissible ordinary measurement on the full space.",
+      "quantifiers": "Each sensor has one outcome effect, and the positive quadratic form condition runs over all complex state vectors on the full tensor basis.",
+      "scope_and_credit": "The ordinary measurement and minimum-error objective match Section Two and equations seventeen through nineteen in Section Six of the original paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero conclusive effects and a full inconclusive effect are allowed. The target retains all ordered off-diagonal conditions even for linearly dependent final states.",
+      "clause": "unambiguous-measurement",
+      "conclusion": "Completeness and the zero-error conditions make the failure probability one minus the mean correct-label probability. Maximizing the mean gives minimum failure.",
+      "definitions": "The residual identity minus the sum of conclusive effects represents the inconclusive effect. Ordinary Hermitian quadratics express all event probabilities.",
+      "dependencies": "The residual construction is equivalent to adjoining a positive inconclusive effect with total identity. Hermitian expectations are real, and the fired vectors have unit norm.",
+      "hypotheses": "All conclusive effects and the residual effect are positive semidefinite. Every off-diagonal conclusive probability vanishes for the relevant probe.",
+      "nonvacuity": "Taking all conclusive effects to be zero gives the always-inconclusive measurement, which is admissible for every probe.",
+      "quantifiers": "Each conclusive effect is indexed by a sensor, and the zero probability condition applies to every ordered pair of distinct firing and outcome labels.",
+      "scope_and_credit": "Section Eight, subsection One, defines the zero-error scheme with an inconclusive result. Lemma Three addresses a specific equal-overlap ensemble.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality with competitors is allowed, and the two threshold endpoints are kept. The candidate can use a different measurement in each scheme.",
+      "clause": "common-global-optimum",
+      "conclusion": "The two comparisons bound every competing feasible success by the attained success on the candidate probe. Equivalently, the two loss minima are attained by that common probe.",
+      "definitions": "The two candidate measurements use the same initial probe and the corresponding admissibility predicates. Each success term is the uniform mean for its own probe and measurement.",
+      "dependencies": "The comparison depends on the common firing model, both effect predicates, uniform success and the conversion of each loss to one minus success. The fixed upstream theorem covers the ordinary comparison.",
+      "hypotheses": "The ordinary implication assumes ordinary admissibility and the unambiguous implication assumes unambiguous admissibility for the competing probe. The candidate satisfies both requirements with its respective witnesses.",
+      "nonvacuity": "The admissible weight set has a minimum, its candidate layer supports normalized probes and both schemes have feasible measurements. The attaining pair is the substantive claim.",
+      "quantifiers": "For each admissible sensor count, angle, minimizing layer and probe, an ordinary measurement and an unambiguous measurement exist before all normalized competing probes and measurements are quantified.",
+      "scope_and_credit": "The joint claim is proposed by the three paper authors in Section Eight, subsection One, item Two, and reiterated in Section Nine. Trureturing establishes the minimum-error part of Section Five.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c44c8618bd7501bd0b12bb7998897a54a65b20ee3513427004ee8ec2f4c324fe",
+  "repository": "lean4human/L4H-20261212-015742-E1DC-DetectorSensorDickeOptimalityForBothDiscriminationSchemes",
+  "reviewer_operation": "site-review-7iHCysaqIAIutGkbTj9lmkNrF27fkHswqXAQJ7r8jIc",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The explicit conjectural extension on page twenty and its repetition on page twenty-three identify the joint claim. The single-firing tensor model on pages two and three, the threshold and layer counts on pages six through eight, and the complete probe prescription in Conjecture One on page ten fix its inputs and quantifiers. The ordinary objective on page thirteen and the unambiguous outcome constraints on page twenty fix the two losses. The frozen proposition expresses both via uniform success with two admissible attaining measurements for the same probe and bounds every normalized pure competitor. The related strict-averaging question and the equal-overlap ensemble result are separate statements.",
+  "source_digest": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e",
+  "target_id": "proposition"
+}

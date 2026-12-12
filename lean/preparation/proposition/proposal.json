@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n\\ge 3$. Exactly one of the $n$ qubit sensors fires, with prior probability $1/n$ for each sensor. The same single-qubit unitary $U$ acts on the firing sensor, with eigenvectors $u_+,u_-$ and eigenvalues $e^{i\\theta},e^{-i\\theta}$, respectively. For a normalized pure probe $\\psi\\in(\\mathbb C^2)^{\\otimes n}$, its final states are $\\psi_i=U_i\\psi$, where $U_i$ applies $U$ at sensor $i$ and the identity elsewhere.",
+      "id": "sensor-model",
+      "lean_fragment": "    let normalized := fun ψ : State =>\n      Finset.univ.sum (fun x : Word => Complex.normSq (ψ x)) = 1\n    let fired := fun (ψ : State) (i : Fin n) (x : Word) =>\n      Complex.exp ((if x i then 1 else -1) * (θ : ℂ) * Complex.I) * ψ x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write all angles in radians and set\n$$\nq=\\left\\lceil\\frac n2\\right\\rceil,\\qquad\nT=\\frac12\\arccos\\!\\left(-\\frac{q-1}{q}\\right),\\qquad\n\\theta\\in(0,T]\\cup[\\pi-T,\\pi).\n$$",
+      "id": "angle-domain",
+      "lean_fragment": "  ∀ (n : ℕ) (hn : 3 ≤ n) (θ : ℝ),\n    let q : ℕ := (n + 1) / 2\n    let threshold := Real.arccos (-(((q : ℝ) - 1) / q)) / 2\n    ((0 < θ ∧ θ ≤ threshold) ∨ (Real.pi - threshold ≤ θ ∧ θ < Real.pi)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Index the tensor-product eigenbasis by words $x\\in\\{0,1\\}^n$, taking $1$ to represent $u_+$. Let $S_k$ be the set of words of weight $k$. At two fixed distinct positions, let $R_k$ count the words in $S_k$ with equal bits and let $L_k$ count those with different bits. Set\n$$\na_k(\\theta)=\\frac{R_k+\\cos(2\\theta)L_k}{R_k+L_k},\n\\qquad 0\\le k\\le n.\n$$",
+      "id": "weight-layers",
+      "lean_fragment": "    let Word := Fin n → Bool\n    let State := Word → ℂ\n    let Operator := Matrix Word Word ℂ\n    let Measurement := Fin n → Operator\n    let first : Fin n := ⟨0, Nat.zero_lt_of_lt hn⟩\n    let second : Fin n := ⟨1, Nat.lt_of_add_left_lt hn⟩\n    let weight := fun x : Word =>\n      (Finset.univ.filter (fun i : Fin n => x i = true)).card\n    let layer := fun k : ℕ => Finset.univ.filter (fun x : Word => weight x = k)\n    let ratio := fun k : ℕ =>\n      let same := ((layer k).filter (fun x => x first = x second)).card\n      let different := ((layer k).filter (fun x => x first ≠ x second)).card\n      ((same : ℝ) + Real.cos (2 * θ) * different) / ((same : ℝ) + different)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $l$ be any minimizer of $a_k(\\theta)$ over $0\\le k\\le n$. For every such $l$, take any normalized Dicke probe $\\phi$ whose squared amplitudes satisfy\n$$\n|\\phi_x|^2 =\n\\begin{cases}\n\\binom{n}{l}^{-1},&x\\in S_l,\\\\\n0,&x\\notin S_l.\n\\end{cases}\n$$\nThe nonzero amplitudes may have arbitrary phases. Does the same $\\phi$ attain the global optimum for both minimum-error discrimination and unambiguous discrimination?",
+      "id": "dicke-probes",
+      "lean_fragment": "    ∀ l : ℕ, l ≤ n → (∀ k : ℕ, k ≤ n → ratio l ≤ ratio k) →\n      ∀ φ : State, normalized φ →\n        (∀ x : Word, Complex.normSq (φ x) =\n          if weight x = l then 1 / (n.choose l : ℝ) else 0) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For minimum-error discrimination, optimize over global positive operator-valued measures with effects $M_i$ indexed by the sensors. They satisfy $M_i\\succeq 0$ and $\\sum_i M_i=I$. For a probe $\\psi$, write $\\psi_i$ for its final state when sensor $i$ fires. The error probability is\n$$\n1-\\frac1n\\sum_i\\langle\\psi_i,M_i\\psi_i\\rangle.\n$$",
+      "id": "minimum-error-measurement",
+      "lean_fragment": "    let probability := fun (v : State) (effect : Operator) =>\n      (Finset.univ.sum (fun x : Word => star (v x) * (Matrix.mulVec effect v) x)).re\n    let positive := fun (effect : Operator) =>\n      (∀ x y : Word, effect x y = star (effect y x)) ∧\n        (∀ v : State, 0 ≤ probability v effect)\n    let total := fun M : Measurement => Finset.univ.sum M\n    let ordinary := fun M : Measurement =>\n      (∀ i : Fin n, positive (M i)) ∧ total M = (1 : Operator)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For unambiguous discrimination, optimize over effects $E_i\\succeq 0$ and an inconclusive effect $E_{?}\\succeq 0$ satisfying $\\sum_i E_i+E_{?}=I$. Require $\\langle\\psi_i,E_j\\psi_i\\rangle=0$ for every $i\\ne j$. The failure probability is\n$$\n\\frac1n\\sum_i\\langle\\psi_i,E_{?}\\psi_i\\rangle\n=1-\\frac1n\\sum_i\\langle\\psi_i,E_i\\psi_i\\rangle.\n$$",
+      "id": "unambiguous-measurement",
+      "lean_fragment": "    let unambiguous := fun (ψ : State) (M : Measurement) =>\n      (∀ i : Fin n, positive (M i)) ∧ positive ((1 : Operator) - total M) ∧\n        (∀ i j : Fin n, i ≠ j → probability (fired ψ i) (M j) = 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each scheme the claimed optimum is attained by a measurement for $\\phi$ and is compared with every normalized pure probe and every admissible global measurement for that probe.",
+      "id": "common-global-optimum",
+      "lean_fragment": "        ∃ minimumError unambiguousOptimum : Measurement,\n          ordinary minimumError ∧ unambiguous φ unambiguousOptimum ∧\n            (∀ ψ : State, normalized ψ → ∀ M : Measurement,\n              (ordinary M → success ψ M ≤ success φ minimumError) ∧\n              (unambiguous ψ M → success ψ M ≤ success φ unambiguousOptimum))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
+  "reading": {
+    "en": {
+      "contribution": "The statement specifies the relevant Dicke probes by their squared amplitudes and requires the same probe to attain each global optimum with an admissible measurement for the respective scheme.",
+      "credit": "Caitao Zhan, Himanshu Gupta and Mark Hillery proposed the common optimum and established the orthogonality criterion and the unambiguous measurement result for equal nonnegative overlaps used as background. Trureturing subsequently proved the minimum-error part.",
+      "motivation": "A detector network can identify the sensor that fired by measuring its final quantum state. The paper asks whether a common initial state can optimize both the error probability with a definite output and the failure probability when an inconclusive output is allowed.",
+      "statement": "Let $l$ be any minimizer of $a_k(\\theta)$ over $0\\le k\\le n$. For every such $l$, take any normalized Dicke probe $\\phi$ whose squared amplitudes satisfy\n$$\n|\\phi_x|^2 =\n\\begin{cases}\n\\binom{n}{l}^{-1},&x\\in S_l,\\\\\n0,&x\\notin S_l.\n\\end{cases}\n$$\nThe nonzero amplitudes may have arbitrary phases. Does the same $\\phi$ attain the global optimum for both minimum-error discrimination and unambiguous discrimination?\n\nFor minimum-error discrimination, optimize over global positive operator-valued measures with effects $M_i$ indexed by the sensors. They satisfy $M_i\\succeq 0$ and $\\sum_i M_i=I$. For a probe $\\psi$, write $\\psi_i$ for its final state when sensor $i$ fires. The error probability is\n$$\n1-\\frac1n\\sum_i\\langle\\psi_i,M_i\\psi_i\\rangle.\n$$\nFor unambiguous discrimination, optimize over effects $E_i\\succeq 0$ and an inconclusive effect $E_{?}\\succeq 0$ satisfying $\\sum_i E_i+E_{?}=I$. Require $\\langle\\psi_i,E_j\\psi_i\\rangle=0$ for every $i\\ne j$. The failure probability is\n$$\n\\frac1n\\sum_i\\langle\\psi_i,E_{?}\\psi_i\\rangle\n=1-\\frac1n\\sum_i\\langle\\psi_i,E_i\\psi_i\\rangle.\n$$\nIn each scheme the claimed optimum is attained by a measurement for $\\phi$ and is compared with every normalized pure probe and every admissible global measurement for that probe.",
+      "title": "A common optimal Dicke probe for minimum-error and unambiguous detector-sensor discrimination"
+    },
+    "zh": {
+      "contribution": "题面用振幅模平方指定候选 Dicke 初态，并要求同一初态分别使用对应方案的可行全局测量达到各自的全局最优值。",
+      "credit": "Caitao Zhan、Himanshu Gupta 和 Mark Hillery 提出共同最优猜想，并给出正交性判据以及两两内积相等且非负的终态组的无歧义测量结果。Trureturing 随后证明了最小误判部分。",
+      "motivation": "探测网络通过测量终态来辨认触发的传感器。原论文询问同一初态能否同时优化必须给出确定结果时的误判概率，以及允许给出不确定结果时的失败概率。",
+      "statement": "任取使 $a_k(\\theta)$ 在 $0\\le k\\le n$ 上达到最小值的层指标 $l$。对每个这样的 $l$，取任意归一化 Dicke 初态 $\\phi$，其振幅模平方满足\n$$\n|\\phi_x|^2 =\n\\begin{cases}\n\\binom{n}{l}^{-1},&x\\in S_l,\\\\\n0,&x\\notin S_l.\n\\end{cases}\n$$\n非零振幅的相位可任意选取。同一个 $\\phi$ 能否同时达到最小误判判别和无歧义判别的全局最优值？\n\n最小误判判别在以传感器为输出标签的全局正算子值测量中优化。测量效应 $M_i$ 满足 $M_i\\succeq 0$ 和 $\\sum_i M_i=I$。对初态 $\\psi$，记传感器 $i$ 触发后的终态为 $\\psi_i$。误判概率为\n$$\n1-\\frac1n\\sum_i\\langle\\psi_i,M_i\\psi_i\\rangle.\n$$\n无歧义判别在满足 $\\sum_i E_i+E_{?}=I$ 的效应 $E_i\\succeq 0$ 和不确定结果效应 $E_{?}\\succeq 0$ 中优化。对任意 $i\\ne j$，要求 $\\langle\\psi_i,E_j\\psi_i\\rangle=0$。失败概率为\n$$\n\\frac1n\\sum_i\\langle\\psi_i,E_{?}\\psi_i\\rangle\n=1-\\frac1n\\sum_i\\langle\\psi_i,E_i\\psi_i\\rangle.\n$$\n在每种判别下，所称的最优值均须由用于 $\\phi$ 的测量达到，并须与任意归一化纯初态及其任意可行的全局测量比较。",
+      "title": "探测传感器的 Dicke 初态能否同时最优于最小误判判别和无歧义判别"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-015742-E1DC-DetectorSensorDickeOptimalityForBothDiscriminationSchemes",
+  "review_scope": {
+    "boundary_cases": "The threshold endpoints are included and zero and pi are excluded. All ties are retained. Zero effects and an always-inconclusive unambiguous measurement are allowed by the stated effect conditions.",
+    "correspondence": {
+      "conclusion": "For the common probe there are two admissible measurements, one for each scheme, whose success bounds that of every normalized competitor using an admissible measurement of the same scheme.",
+      "correspondence": "The error and failure losses are both one minus the appropriate equal-prior success. The residual effect accounts for inconclusive outcomes, and vanishing off-diagonal probabilities enforce zero incorrect conclusive outcomes.",
+      "definitions": "Boolean tensor eigenbasis coordinates encode pure states and local firing. Finite weight strata and the agreement and disagreement counts define the ratio. Matrix quadratic forms define both measurement objectives.",
+      "hypotheses": "The target retains at least three identical qubit sensors, exactly one uniform firing label, the two closed threshold endpoints, each minimizing weight and every normalized probe with the required squared amplitudes.",
+      "reviewer": "site-review-7iHCysaqIAIutGkbTj9lmkNrF27fkHswqXAQJ7r8jIc",
+      "scope": "The source asks for the Dicke optimum in the uniform, single-firing, noiseless model on the angle range of Conjecture One. The perfect-discrimination interval and the strict-averaging question have separate source statements.",
+      "source_statement": "Page twenty, Section Eight, subsection One, item Two applies the probe of Conjecture One to unambiguous discrimination, and the last paragraph on page twenty-three asks again for a common optimum."
+    },
+    "dependencies": "The paper supplies the local firing model, the threshold, the minimizing layer rule and the two scheme definitions. The target imports Mathlib and defines all problem-specific objectives locally.",
+    "domains": "Sensor labels and basis words are finite. The angle is real, the vectors are arbitrary complex coordinate functions with unit norm, and measurement effects are complex square matrices on the full state space.",
+    "nonvacuity": "Each allowed layer has positive binomial size. Finitely many layer scores admit a minimizer, uniform squared amplitudes give a normalized probe on such a layer, and each scheme has admissible measurements.",
+    "preparer": "site-publication-81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
+    "reviewer": "site-review-7iHCysaqIAIutGkbTj9lmkNrF27fkHswqXAQJ7r8jIc",
+    "source_sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e",
+    "target_digest": "9cbf5003107fbd9b523c56446bd5dda1e651ca0e3a8e75a50aba6820721be615"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Caitao Zhan",
+      "Himanshu Gupta",
+      "Mark Hillery"
+    ],
+    "locator": "Section Eight, subsection One, item Two, page twenty, and Section Nine, final paragraph, page twenty-three.",
+    "path": "README.md",
+    "prior_credit": "Zhan, Gupta and Hillery proposed the Dicke probes and conjectured their optimality for unambiguous discrimination as well as for minimum-error discrimination. Their orthogonality theorem and construction settle the regime of perfect discrimination. Their lemma on equal nonnegative pairwise overlaps gives the unambiguous failure probability for those ensembles. The later Trureturing proof settles the minimum-error assertion of Conjecture One.",
+    "revision": "81ecc580b2f80d5c72b20f5b6dbf85b197f1a675",
+    "sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e"
+  },
+  "source_digest": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e",
+  "sources": {
+    "README.md": {
+      "sha256": "fa1356745c1f859c2d047b1023097a1eccbce88949e71bd82ad7b8c3ddf9594e"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (hn : 3 ≤ n) (θ : ℝ),\n    let q : ℕ := (n + 1) / 2\n    let threshold := Real.arccos (-(((q : ℝ) - 1) / q)) / 2\n    ((0 < θ ∧ θ ≤ threshold) ∨ (Real.pi - threshold ≤ θ ∧ θ < Real.pi)) →\n    let Word := Fin n → Bool\n    let State := Word → ℂ\n    let Operator := Matrix Word Word ℂ\n    let Measurement := Fin n → Operator\n    let first : Fin n := ⟨0, Nat.zero_lt_of_lt hn⟩\n    let second : Fin n := ⟨1, Nat.lt_of_add_left_lt hn⟩\n    let weight := fun x : Word =>\n      (Finset.univ.filter (fun i : Fin n => x i = true)).card\n    let layer := fun k : ℕ => Finset.univ.filter (fun x : Word => weight x = k)\n    let ratio := fun k : ℕ =>\n      let same := ((layer k).filter (fun x => x first = x second)).card\n      let different := ((layer k).filter (fun x => x first ≠ x second)).card\n      ((same : ℝ) + Real.cos (2 * θ) * different) / ((same : ℝ) + different)\n    let normalized := fun ψ : State =>\n      Finset.univ.sum (fun x : Word => Complex.normSq (ψ x)) = 1\n    let fired := fun (ψ : State) (i : Fin n) (x : Word) =>\n      Complex.exp ((if x i then 1 else -1) * (θ : ℂ) * Complex.I) * ψ x\n    let probability := fun (v : State) (effect : Operator) =>\n      (Finset.univ.sum (fun x : Word => star (v x) * (Matrix.mulVec effect v) x)).re\n    let positive := fun (effect : Operator) =>\n      (∀ x y : Word, effect x y = star (effect y x)) ∧\n        (∀ v : State, 0 ≤ probability v effect)\n    let total := fun M : Measurement => Finset.univ.sum M\n    let ordinary := fun M : Measurement =>\n      (∀ i : Fin n, positive (M i)) ∧ total M = (1 : Operator)\n    let unambiguous := fun (ψ : State) (M : Measurement) =>\n      (∀ i : Fin n, positive (M i)) ∧ positive ((1 : Operator) - total M) ∧\n        (∀ i j : Fin n, i ≠ j → probability (fired ψ i) (M j) = 0)\n    let success := fun (ψ : State) (M : Measurement) =>\n      (1 / (n : ℝ)) * Finset.univ.sum (fun i : Fin n => probability (fired ψ i) (M i))\n    ∀ l : ℕ, l ≤ n → (∀ k : ℕ, k ≤ n → ratio l ≤ ratio k) →\n      ∀ φ : State, normalized φ →\n        (∀ x : Word, Complex.normSq (φ x) =\n          if weight x = l then 1 / (n.choose l : ℝ) else 0) →\n        ∃ minimumError unambiguousOptimum : Measurement,\n          ordinary minimumError ∧ unambiguous φ unambiguousOptimum ∧\n            (∀ ψ : State, normalized ψ → ∀ M : Measurement,\n              (ordinary M → success ψ M ≤ success φ minimumError) ∧\n              (unambiguous ψ M → success ψ M ≤ success φ unambiguousOptimum))\n",
+    "state": "preparing",
+    "target_digest": "9cbf5003107fbd9b523c56446bd5dda1e651ca0e3a8e75a50aba6820721be615"
+  },
+  "target_id": "proposition"
+}
